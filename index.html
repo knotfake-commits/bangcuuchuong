@@ -18,13 +18,7 @@ body {
     margin: 0;
     min-height: 100vh;
     font-family: Arial, sans-serif;
-
-    background: linear-gradient(
-        135deg,
-        #dff6ff,
-        #fff1cf
-    );
-
+    background: linear-gradient(135deg, #dff6ff, #fff1cf);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -34,14 +28,10 @@ body {
 .container {
     width: 100%;
     max-width: 650px;
-
     background: white;
     padding: 30px;
-
     border-radius: 28px;
-
     box-shadow: 0 10px 30px #00000015;
-
     text-align: center;
 }
 
@@ -66,13 +56,10 @@ h1 {
 input {
     width: 180px;
     padding: 15px;
-
     border: 3px solid #cce4ff;
     border-radius: 15px;
-
     font-size: 30px;
     text-align: center;
-
     outline: none;
 }
 
@@ -83,15 +70,11 @@ input:focus {
 button {
     border: none;
     border-radius: 15px;
-
     padding: 14px 25px;
-
     font-size: 20px;
     font-weight: bold;
-
     cursor: pointer;
     margin: 10px 5px;
-
     transition: 0.2s;
 }
 
@@ -118,7 +101,6 @@ button:disabled {
 .feedback {
     margin-top: 20px;
     min-height: 45px;
-
     font-size: 25px;
     font-weight: bold;
 }
@@ -134,23 +116,17 @@ button:disabled {
 .result-image {
     width: 200px;
     height: 200px;
-
     object-fit: contain;
-
     margin: 10px auto;
-
     display: none;
 }
 
 .stats {
     display: flex;
     justify-content: space-around;
-
     background: #f3f8ff;
-
     border-radius: 18px;
     padding: 18px 5px;
-
     margin-top: 25px;
 }
 
@@ -178,7 +154,6 @@ button:disabled {
 }
 
 </style>
-
 </head>
 
 <body>
@@ -191,13 +166,9 @@ button:disabled {
         Cùng luyện tập phép nhân nào!
     </p>
 
-    <!-- CÂU HỎI -->
-
     <div class="question" id="question">
         2 × 3 = ?
     </div>
-
-    <!-- NHẬP ĐÁP ÁN -->
 
     <input
         type="number"
@@ -208,8 +179,6 @@ button:disabled {
 
     <br>
 
-    <!-- NÚT KIỂM TRA -->
-
     <button
         class="check-btn"
         id="checkBtn"
@@ -217,8 +186,6 @@ button:disabled {
     >
         Kiểm tra
     </button>
-
-    <!-- NÚT CHUYỂN CÂU -->
 
     <button
         class="next-btn"
@@ -229,22 +196,13 @@ button:disabled {
         Câu tiếp theo →
     </button>
 
-    <!-- THÔNG BÁO -->
-
-    <div
-        class="feedback"
-        id="feedback"
-    ></div>
-
-    <!-- ẢNH KẾT QUẢ -->
+    <div class="feedback" id="feedback"></div>
 
     <img
         class="result-image"
         id="resultImage"
         alt="Kết quả"
     >
-
-    <!-- THỐNG KÊ -->
 
     <div class="stats">
 
@@ -268,19 +226,9 @@ button:disabled {
 </div>
 
 
-<!-- ÂM THANH -->
+<!-- TRÌNH PHÁT ÂM THANH -->
 
-<audio
-    id="correctSound"
-    src="sounds/correct.mp3"
-    preload="auto"
-></audio>
-
-<audio
-    id="wrongSound"
-    src="sounds/wrong.mp3"
-    preload="auto"
-></audio>
+<audio id="soundPlayer" preload="auto"></audio>
 
 
 <script>
@@ -303,83 +251,99 @@ let previousQuestion = "";
 let previousCorrectImage = "";
 let previousWrongImage = "";
 
+let previousCorrectSound = "";
+let previousWrongSound = "";
+
 const answerInput = document.getElementById("answer");
-
 const feedback = document.getElementById("feedback");
-
 const resultImage = document.getElementById("resultImage");
 
 const checkBtn = document.getElementById("checkBtn");
-
 const nextBtn = document.getElementById("nextBtn");
+
+const soundPlayer = document.getElementById("soundPlayer");
 
 
 // ======================================
 // 2. DANH SÁCH HÌNH ẢNH
 // ======================================
 
+// ẢNH ĐÚNG
+
 const correctImages = [
-
     "images/correct/1.png",
-    "images/correct/2.png",
-    "images/correct/3.gif",
-    "images/correct/4.png",
-    "images/correct/5.png"
-
+    "images/correct/2.jpg",
+    "images/correct/3.jpg"
 ];
+
+// ẢNH SAI
+// Kiểm tra lại tên và đuôi file trên GitHub.
 
 const wrongImages = [
-
     "images/wrong/1.png",
     "images/wrong/2.png",
-    "images/wrong/3.gif",
-    "images/wrong/4.png",
-    "images/wrong/5.png"
-
+    "images/wrong/3.gif"
 ];
 
 
 // ======================================
-// 3. CHỌN ẢNH NGẪU NHIÊN
+// 3. DANH SÁCH ÂM THANH
 // ======================================
 
-function randomImage(imageList, previousImage) {
+// ÂM THANH ĐÚNG
 
-    if (imageList.length === 0) {
+const correctSounds = [
+    "sounds/correct/1.mp3",
+    "sounds/correct/2.mp3",
+    "sounds/correct/3.mp3"
+];
+
+// ÂM THANH SAI
+
+const wrongSounds = [
+    "sounds/wrong/1.mp3",
+    "sounds/wrong/2.mp3",
+    "sounds/wrong/3.mp3"
+];
+
+
+// ======================================
+// 4. CHỌN NGẪU NHIÊN, TRÁNH LẶP LẠI
+// ======================================
+
+function randomItem(list, previousItem) {
+
+    if (list.length === 0) {
         return "";
     }
 
-    let availableImages = imageList;
-
-    // Tránh ảnh xuất hiện liên tiếp
+    let availableItems = list;
 
     if (
-        imageList.length > 1 &&
-        previousImage !== ""
+        list.length > 1 &&
+        previousItem !== ""
     ) {
 
-        availableImages = imageList.filter(
-            image => image !== previousImage
+        availableItems = list.filter(
+            item => item !== previousItem
         );
 
     }
 
     const randomIndex = Math.floor(
-        Math.random() * availableImages.length
+        Math.random() * availableItems.length
     );
 
-    return availableImages[randomIndex];
+    return availableItems[randomIndex];
 
 }
 
 
 // ======================================
-// 4. TẠO CÂU HỎI
+// 5. TẠO CÂU HỎI
 // ======================================
 
 function nextQuestion() {
-
-    // Chặn chuyển câu khi chưa trả lời
 
     if (!answered && total !== 0) {
         return;
@@ -390,7 +354,6 @@ function nextQuestion() {
     do {
 
         num1 = Math.floor(Math.random() * 9) + 1;
-
         num2 = Math.floor(Math.random() * 9) + 1;
 
         newQuestion = `${num1}x${num2}`;
@@ -404,28 +367,24 @@ function nextQuestion() {
     document.getElementById("question").textContent =
         `${num1} × ${num2} = ?`;
 
-
     // RESET GIAO DIỆN
 
     answerInput.value = "";
-
     answerInput.disabled = false;
 
     feedback.textContent = "";
-
     feedback.className = "feedback";
 
     resultImage.style.display = "none";
-
     resultImage.removeAttribute("src");
 
-
-    // KHÓA NÚT CHUYỂN CÂU
+    soundPlayer.pause();
+    soundPlayer.removeAttribute("src");
+    soundPlayer.load();
 
     answered = false;
 
     nextBtn.disabled = true;
-
     checkBtn.disabled = false;
 
     answerInput.focus();
@@ -434,7 +393,7 @@ function nextQuestion() {
 
 
 // ======================================
-// 5. KIỂM TRA ĐÁP ÁN
+// 6. KIỂM TRA ĐÁP ÁN
 // ======================================
 
 function checkAnswer() {
@@ -445,9 +404,7 @@ function checkAnswer() {
 
     if (userAnswer === "") {
 
-        feedback.textContent =
-            "Bé hãy nhập đáp án nhé!";
-
+        feedback.textContent = "Bé hãy nhập đáp án nhé!";
         feedback.className = "feedback";
 
         return;
@@ -459,11 +416,7 @@ function checkAnswer() {
     answered = true;
 
     answerInput.disabled = true;
-
     checkBtn.disabled = true;
-
-    // MỞ KHÓA CHUYỂN CÂU
-
     nextBtn.disabled = false;
 
 
@@ -473,20 +426,10 @@ function checkAnswer() {
 
         correct++;
 
-        feedback.textContent =
-            "🎉 Chính xác! Giỏi lắm!";
+        feedback.textContent = "🎉 Chính xác! Giỏi lắm!";
+        feedback.className = "feedback correct";
 
-        feedback.className =
-            "feedback correct";
-
-
-        // HIỆN ẢNH VÀ ÂM THANH ĐÚNG
-
-        showResult(
-            correctImages,
-            "correctSound",
-            "correct"
-        );
+        showResult("correct");
 
     } else {
 
@@ -495,17 +438,9 @@ function checkAnswer() {
         feedback.textContent =
             `Chưa đúng rồi! Đáp án là ${correctAnswer}`;
 
-        feedback.className =
-            "feedback wrong";
+        feedback.className = "feedback wrong";
 
-
-        // HIỆN ẢNH VÀ ÂM THANH SAI
-
-        showResult(
-            wrongImages,
-            "wrongSound",
-            "wrong"
-        );
+        showResult("wrong");
 
     }
 
@@ -515,82 +450,115 @@ function checkAnswer() {
 
 
 // ======================================
-// 6. HIỆN ẢNH VÀ PHÁT ÂM THANH
+// 7. HIỆN ẢNH VÀ PHÁT ÂM THANH NGẪU NHIÊN
 // ======================================
 
-function showResult(imageList, soundId, imageType) {
+function showResult(type) {
+
+    let imageList;
+    let soundList;
 
     let previousImage;
+    let previousSound;
 
-    if (imageType === "correct") {
+    // CHỌN DANH SÁCH THEO KẾT QUẢ
+
+    if (type === "correct") {
+
+        imageList = correctImages;
+        soundList = correctSounds;
+
         previousImage = previousCorrectImage;
+        previousSound = previousCorrectSound;
+
     } else {
+
+        imageList = wrongImages;
+        soundList = wrongSounds;
+
         previousImage = previousWrongImage;
+        previousSound = previousWrongSound;
+
     }
 
-    // Chọn ảnh ngẫu nhiên
 
-    const selectedImage = randomImage(
+    // CHỌN ẢNH NGẪU NHIÊN
+
+    const selectedImage = randomItem(
         imageList,
         previousImage
     );
 
     if (selectedImage !== "") {
 
-        // Lưu ảnh vừa xuất hiện
-
-        if (imageType === "correct") {
+        if (type === "correct") {
             previousCorrectImage = selectedImage;
         } else {
             previousWrongImage = selectedImage;
         }
 
-        // Hiển thị ảnh
-
         resultImage.onerror = function() {
             resultImage.style.display = "none";
+            console.error("Không tìm thấy ảnh:", selectedImage);
         };
 
         resultImage.src = selectedImage;
-
         resultImage.style.display = "block";
 
     }
 
 
-    // PHÁT ÂM THANH
+    // CHỌN ÂM THANH NGẪU NHIÊN
 
-    const sound = document.getElementById(soundId);
+    const selectedSound = randomItem(
+        soundList,
+        previousSound
+    );
 
-    sound.pause();
+    if (selectedSound !== "") {
 
-    sound.currentTime = 0;
+        if (type === "correct") {
+            previousCorrectSound = selectedSound;
+        } else {
+            previousWrongSound = selectedSound;
+        }
 
-    sound.play().catch(() => {});
+        soundPlayer.pause();
+
+        soundPlayer.src = selectedSound;
+
+        soundPlayer.currentTime = 0;
+
+        soundPlayer.onerror = function() {
+            console.error("Không tìm thấy âm thanh:", selectedSound);
+        };
+
+        soundPlayer.play().catch(error => {
+            console.log("Không thể phát âm thanh:", error);
+        });
+
+    }
 
 }
 
 
 // ======================================
-// 7. CẬP NHẬT THỐNG KÊ
+// 8. CẬP NHẬT THỐNG KÊ
 // ======================================
 
 function updateStats() {
 
-    document.getElementById("total").textContent =
-        total;
+    document.getElementById("total").textContent = total;
 
-    document.getElementById("correct").textContent =
-        correct;
+    document.getElementById("correct").textContent = correct;
 
-    document.getElementById("wrong").textContent =
-        wrong;
+    document.getElementById("wrong").textContent = wrong;
 
 }
 
 
 // ======================================
-// 8. PHÍM ENTER
+// 9. PHÍM ENTER
 // ======================================
 
 document.addEventListener("keydown", function(event) {
@@ -598,13 +566,9 @@ document.addEventListener("keydown", function(event) {
     if (event.key === "Enter") {
 
         if (!answered) {
-
             checkAnswer();
-
         } else {
-
             nextQuestion();
-
         }
 
     }
@@ -613,7 +577,7 @@ document.addEventListener("keydown", function(event) {
 
 
 // ======================================
-// 9. KHỞI ĐỘNG
+// 10. KHỞI ĐỘNG
 // ======================================
 
 nextQuestion();
