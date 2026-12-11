@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bé học bảng cửu chương</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dff6ff, #fff1cf);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    padding: 30px;
+    border-radius: 28px;
+    box-shadow: 0 10px 30px #00000015;
+    text-align: center;
+}
+
+h1 {
+    color: #2878d0;
+    font-size: 32px;
+    margin-top: 0;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 17px;
+}
+
+.question {
+    font-size: 65px;
+    font-weight: bold;
+    color: #333;
+    margin: 35px 0;
+}
+
+input {
+    width: 180px;
+    padding: 15px;
+    border: 3px solid #cce4ff;
+    border-radius: 15px;
+    font-size: 30px;
+    text-align: center;
+    outline: none;
+}
+
+input:focus {
+    border-color: #3995ed;
+}
+
+button {
+    border: none;
+    border-radius: 15px;
+    padding: 14px 25px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 10px 5px;
+    transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+    transform: scale(1.05);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+    transform: none;
+}
+
+.check-btn {
+    background: #3995ed;
+    color: white;
+}
+
+.next-btn {
+    background: #ffbd45;
+    color: white;
+}
+
+.feedback {
+    margin-top: 20px;
+    min-height: 45px;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.correct {
+    color: #16b85a;
+}
+
+.wrong {
+    color: #f04444;
+}
+
+.result-image {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    margin: 10px auto;
+    display: none;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    background: #f3f8ff;
+    border-radius: 18px;
+    padding: 18px 5px;
+    margin-top: 25px;
+}
+
+.stat {
+    font-size: 17px;
+    color: #555;
+}
+
+.stat strong {
+    display: block;
+    font-size: 27px;
+    margin-top: 5px;
+}
+
+.green {
+    color: #16b85a;
+}
+
+.red {
+    color: #f04444;
+}
+
+#answer:disabled {
+    background: #f1f1f1;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🌟 Bé học bảng cửu chương 🌟</h1>
+
+    <p class="subtitle">
+        Cùng luyện tập phép nhân nào!
+    </p>
+
+    <div class="question" id="question">
+        2 × 3 = ?
+    </div>
+
+    <input
+        type="number"
+        id="answer"
+        placeholder="?"
+        autocomplete="off"
+    >
+
+    <br>
+
+    <button
+        class="check-btn"
+        id="checkBtn"
+        onclick="checkAnswer()">
+        Kiểm tra
+    </button>
+
+    <button
+        class="next-btn"
+        id="nextBtn"
+        onclick="nextQuestion()"
+        disabled>
+        Câu tiếp theo →
+    </button>
+
+    <div class="feedback" id="feedback"></div>
+
+    <img
+        class="result-image"
+        id="resultImage"
+        alt="Kết quả"
+    >
+
+    <div class="stats">
+
+        <div class="stat">
+            Đã làm
+            <strong id="total">0</strong>
+        </div>
+
+        <div class="stat">
+            Đúng
+            <strong class="green" id="correct">0</strong>
+        </div>
+
+        <div class="stat">
+            Sai
+            <strong class="red" id="wrong">0</strong>
+        </div>
+
+    </div>
+
+</div>
+
+<audio id="correctSound" src="sounds/correct.mp3"></audio>
+<audio id="wrongSound" src="sounds/wrong.mp3"></audio>
+
+<script>
+
+let num1, num2;
+let correctAnswer;
+
+let total = 0;
+let correct = 0;
+let wrong = 0;
+
+let answered = false;
+
+let previousQuestion = "";
+
+const answerInput = document.getElementById("answer");
+const feedback = document.getElementById("feedback");
+const resultImage = document.getElementById("resultImage");
+
+const checkBtn = document.getElementById("checkBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+// Tạo câu hỏi mới
+
+function nextQuestion() {
+
+    // Chặn chuyển câu nếu chưa trả lời
+    if (!answered && total !== 0) {
+        return;
+    }
+
+    let newQuestion;
+
+    do {
+        num1 = Math.floor(Math.random() * 9) + 1;
+        num2 = Math.floor(Math.random() * 9) + 1;
+
+        newQuestion = `${num1}x${num2}`;
+
+    } while (newQuestion === previousQuestion);
+
+    previousQuestion = newQuestion;
+
+    correctAnswer = num1 * num2;
+
+    document.getElementById("question").textContent =
+        `${num1} × ${num2} = ?`;
+
+    answerInput.value = "";
+    answerInput.disabled = false;
+
+    feedback.textContent = "";
+    feedback.className = "feedback";
+
+    resultImage.style.display = "none";
+    resultImage.removeAttribute("src");
+
+    // Khóa nút chuyển câu
+    answered = false;
+
+    nextBtn.disabled = true;
+    checkBtn.disabled = false;
+
+    answerInput.focus();
+}
+
+// Kiểm tra đáp án
+
+function checkAnswer() {
+
+    if (answered) return;
+
+    const userAnswer = answerInput.value.trim();
+
+    if (userAnswer === "") {
+
+        feedback.textContent = "Bé hãy nhập đáp án nhé!";
+        feedback.className = "feedback";
+
+        return;
+    }
+
+    total++;
+
+    answered = true;
+
+    answerInput.disabled = true;
+
+    checkBtn.disabled = true;
+
+    // Mở khóa chuyển câu sau khi hoàn thành
+    nextBtn.disabled = false;
+
+    if (Number(userAnswer) === correctAnswer) {
+
+        correct++;
+
+        feedback.textContent = "🎉 Chính xác! Giỏi lắm!";
+        feedback.className = "feedback correct";
+
+        showResult(
+            "images/correct.png",
+            "correctSound"
+        );
+
+    } else {
+
+        wrong++;
+
+        feedback.textContent =
+            `Chưa đúng rồi! Đáp án là ${correctAnswer}`;
+
+        feedback.className = "feedback wrong";
+
+        showResult(
+            "images/wrong.png",
+            "wrongSound"
+        );
+
+    }
+
+    updateStats();
+}
+
+// Hiển thị ảnh và phát âm thanh
+
+function showResult(imagePath, soundId) {
+
+    resultImage.src = imagePath;
+
+    resultImage.style.display = "block";
+
+    resultImage.onerror = function() {
+        resultImage.style.display = "none";
+    };
+
+    const sound = document.getElementById(soundId);
+
+    sound.pause();
+    sound.currentTime = 0;
+
+    sound.play().catch(() => {});
+
+}
+
+// Cập nhật thống kê
+
+function updateStats() {
+
+    document.getElementById("total").textContent = total;
+
+    document.getElementById("correct").textContent = correct;
+
+    document.getElementById("wrong").textContent = wrong;
+
+}
+
+// Điều khiển bằng Enter
+
+answerInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+
+        if (!answered) {
+
+            checkAnswer();
+
+        }
+
+    }
+
+});
+
+// Enter lần nữa sau khi hoàn thành sẽ sang câu mới
+document.addEventListener("keydown", function(event) {
+
+    if (
+        event.key === "Enter" &&
+        answered &&
+        document.activeElement !== answerInput
+    ) {
+        nextQuestion();
+    }
+
+});
+
+// Khởi tạo câu hỏi đầu tiên
+
+nextQuestion();
+
+</script>
+
+</body>
+</html>
