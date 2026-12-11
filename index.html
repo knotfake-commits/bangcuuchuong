@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
 <title>Bé học bảng cửu chương</title>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
@@ -16,7 +18,13 @@ body {
     margin: 0;
     min-height: 100vh;
     font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #dff6ff, #fff1cf);
+
+    background: linear-gradient(
+        135deg,
+        #dff6ff,
+        #fff1cf
+    );
+
     display: flex;
     justify-content: center;
     align-items: center;
@@ -26,10 +34,14 @@ body {
 .container {
     width: 100%;
     max-width: 650px;
+
     background: white;
     padding: 30px;
+
     border-radius: 28px;
+
     box-shadow: 0 10px 30px #00000015;
+
     text-align: center;
 }
 
@@ -54,10 +66,13 @@ h1 {
 input {
     width: 180px;
     padding: 15px;
+
     border: 3px solid #cce4ff;
     border-radius: 15px;
+
     font-size: 30px;
     text-align: center;
+
     outline: none;
 }
 
@@ -68,11 +83,15 @@ input:focus {
 button {
     border: none;
     border-radius: 15px;
+
     padding: 14px 25px;
+
     font-size: 20px;
     font-weight: bold;
+
     cursor: pointer;
     margin: 10px 5px;
+
     transition: 0.2s;
 }
 
@@ -99,6 +118,7 @@ button:disabled {
 .feedback {
     margin-top: 20px;
     min-height: 45px;
+
     font-size: 25px;
     font-weight: bold;
 }
@@ -114,17 +134,23 @@ button:disabled {
 .result-image {
     width: 180px;
     height: 180px;
+
     object-fit: contain;
+
     margin: 10px auto;
+
     display: none;
 }
 
 .stats {
     display: flex;
     justify-content: space-around;
+
     background: #f3f8ff;
+
     border-radius: 18px;
     padding: 18px 5px;
+
     margin-top: 25px;
 }
 
@@ -164,9 +190,13 @@ button:disabled {
         Cùng luyện tập phép nhân nào!
     </p>
 
+    <!-- CÂU HỎI -->
+
     <div class="question" id="question">
         2 × 3 = ?
     </div>
+
+    <!-- Ô NHẬP ĐÁP ÁN -->
 
     <input
         type="number"
@@ -177,28 +207,43 @@ button:disabled {
 
     <br>
 
+    <!-- NÚT KIỂM TRA -->
+
     <button
         class="check-btn"
         id="checkBtn"
-        onclick="checkAnswer()">
+        onclick="checkAnswer()"
+    >
         Kiểm tra
     </button>
+
+    <!-- NÚT CHUYỂN CÂU -->
 
     <button
         class="next-btn"
         id="nextBtn"
         onclick="nextQuestion()"
-        disabled>
+        disabled
+    >
         Câu tiếp theo →
     </button>
 
-    <div class="feedback" id="feedback"></div>
+    <!-- THÔNG BÁO -->
+
+    <div
+        class="feedback"
+        id="feedback"
+    ></div>
+
+    <!-- HÌNH ẢNH ĐÚNG / SAI -->
 
     <img
         class="result-image"
         id="resultImage"
-        alt="Kết quả"
+        alt="Hình ảnh kết quả"
     >
+
+    <!-- THỐNG KÊ -->
 
     <div class="stats">
 
@@ -221,10 +266,27 @@ button:disabled {
 
 </div>
 
-<audio id="correctSound" src="sounds/correct.mp3"></audio>
-<audio id="wrongSound" src="sounds/wrong.mp3"></audio>
+
+<!-- ÂM THANH -->
+
+<audio
+    id="correctSound"
+    src="sounds/correct.mp3"
+    preload="auto"
+></audio>
+
+<audio
+    id="wrongSound"
+    src="sounds/wrong.mp3"
+    preload="auto"
+></audio>
+
 
 <script>
+
+// ======================================
+// KHAI BÁO BIẾN
+// ======================================
 
 let num1, num2;
 let correctAnswer;
@@ -238,17 +300,24 @@ let answered = false;
 let previousQuestion = "";
 
 const answerInput = document.getElementById("answer");
+
 const feedback = document.getElementById("feedback");
+
 const resultImage = document.getElementById("resultImage");
 
 const checkBtn = document.getElementById("checkBtn");
+
 const nextBtn = document.getElementById("nextBtn");
 
-// Tạo câu hỏi mới
+
+// ======================================
+// TẠO CÂU HỎI NGẪU NHIÊN
+// ======================================
 
 function nextQuestion() {
 
-    // Chặn chuyển câu nếu chưa trả lời
+    // Không cho chuyển câu nếu chưa trả lời
+
     if (!answered && total !== 0) {
         return;
     }
@@ -256,7 +325,9 @@ function nextQuestion() {
     let newQuestion;
 
     do {
+
         num1 = Math.floor(Math.random() * 9) + 1;
+
         num2 = Math.floor(Math.random() * 9) + 1;
 
         newQuestion = `${num1}x${num2}`;
@@ -270,25 +341,38 @@ function nextQuestion() {
     document.getElementById("question").textContent =
         `${num1} × ${num2} = ?`;
 
+
+    // RESET GIAO DIỆN
+
     answerInput.value = "";
+
     answerInput.disabled = false;
 
     feedback.textContent = "";
+
     feedback.className = "feedback";
 
     resultImage.style.display = "none";
+
     resultImage.removeAttribute("src");
 
-    // Khóa nút chuyển câu
+
+    // KHÓA NÚT CHUYỂN CÂU
+
     answered = false;
 
     nextBtn.disabled = true;
+
     checkBtn.disabled = false;
 
     answerInput.focus();
+
 }
 
-// Kiểm tra đáp án
+
+// ======================================
+// KIỂM TRA ĐÁP ÁN
+// ======================================
 
 function checkAnswer() {
 
@@ -298,11 +382,14 @@ function checkAnswer() {
 
     if (userAnswer === "") {
 
-        feedback.textContent = "Bé hãy nhập đáp án nhé!";
+        feedback.textContent =
+            "Bé hãy nhập đáp án nhé!";
+
         feedback.className = "feedback";
 
         return;
     }
+
 
     total++;
 
@@ -312,15 +399,26 @@ function checkAnswer() {
 
     checkBtn.disabled = true;
 
-    // Mở khóa chuyển câu sau khi hoàn thành
+
+    // MỞ KHÓA NÚT CHUYỂN CÂU
+
     nextBtn.disabled = false;
+
+
+    // KIỂM TRA ĐÚNG / SAI
 
     if (Number(userAnswer) === correctAnswer) {
 
         correct++;
 
-        feedback.textContent = "🎉 Chính xác! Giỏi lắm!";
-        feedback.className = "feedback correct";
+        feedback.textContent =
+            "🎉 Chính xác! Giỏi lắm!";
+
+        feedback.className =
+            "feedback correct";
+
+
+        // HIỆN ẢNH VÀ ÂM THANH ĐÚNG
 
         showResult(
             "images/correct.png",
@@ -334,7 +432,11 @@ function checkAnswer() {
         feedback.textContent =
             `Chưa đúng rồi! Đáp án là ${correctAnswer}`;
 
-        feedback.className = "feedback wrong";
+        feedback.className =
+            "feedback wrong";
+
+
+        // HIỆN ẢNH VÀ ÂM THANH SAI
 
         showResult(
             "images/wrong.png",
@@ -344,42 +446,63 @@ function checkAnswer() {
     }
 
     updateStats();
+
 }
 
-// Hiển thị ảnh và phát âm thanh
+
+// ======================================
+// HIỆN ẢNH VÀ PHÁT ÂM THANH
+// ======================================
 
 function showResult(imagePath, soundId) {
+
+    // Hiện ảnh
 
     resultImage.src = imagePath;
 
     resultImage.style.display = "block";
 
     resultImage.onerror = function() {
+
         resultImage.style.display = "none";
+
     };
+
+
+    // Phát âm thanh
 
     const sound = document.getElementById(soundId);
 
     sound.pause();
+
     sound.currentTime = 0;
 
     sound.play().catch(() => {});
 
 }
 
-// Cập nhật thống kê
+
+// ======================================
+// CẬP NHẬT THỐNG KÊ
+// ======================================
 
 function updateStats() {
 
-    document.getElementById("total").textContent = total;
+    document.getElementById("total").textContent =
+        total;
 
-    document.getElementById("correct").textContent = correct;
+    document.getElementById("correct").textContent =
+        correct;
 
-    document.getElementById("wrong").textContent = wrong;
+    document.getElementById("wrong").textContent =
+        wrong;
 
 }
 
-// Điều khiển bằng Enter
+
+// ======================================
+// PHÍM ENTER
+// ======================================
 
 answerInput.addEventListener("keydown", function(event) {
 
@@ -389,26 +512,20 @@ answerInput.addEventListener("keydown", function(event) {
 
             checkAnswer();
 
+        } else {
+
+            nextQuestion();
+
         }
 
     }
 
 });
 
-// Enter lần nữa sau khi hoàn thành sẽ sang câu mới
-document.addEventListener("keydown", function(event) {
 
-    if (
-        event.key === "Enter" &&
-        answered &&
-        document.activeElement !== answerInput
-    ) {
-        nextQuestion();
-    }
-
-});
-
-// Khởi tạo câu hỏi đầu tiên
+// ======================================
+// KHỞI ĐỘNG
+// ======================================
 
 nextQuestion();
 
