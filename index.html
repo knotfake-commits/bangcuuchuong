@@ -132,8 +132,8 @@ button:disabled {
 }
 
 .result-image {
-    width: 180px;
-    height: 180px;
+    width: 200px;
+    height: 200px;
 
     object-fit: contain;
 
@@ -178,6 +178,7 @@ button:disabled {
 }
 
 </style>
+
 </head>
 
 <body>
@@ -196,7 +197,7 @@ button:disabled {
         2 × 3 = ?
     </div>
 
-    <!-- Ô NHẬP ĐÁP ÁN -->
+    <!-- NHẬP ĐÁP ÁN -->
 
     <input
         type="number"
@@ -235,12 +236,12 @@ button:disabled {
         id="feedback"
     ></div>
 
-    <!-- HÌNH ẢNH ĐÚNG / SAI -->
+    <!-- ẢNH KẾT QUẢ -->
 
     <img
         class="result-image"
         id="resultImage"
-        alt="Hình ảnh kết quả"
+        alt="Kết quả"
     >
 
     <!-- THỐNG KÊ -->
@@ -285,7 +286,7 @@ button:disabled {
 <script>
 
 // ======================================
-// KHAI BÁO BIẾN
+// 1. KHAI BÁO BIẾN
 // ======================================
 
 let num1, num2;
@@ -299,6 +300,9 @@ let answered = false;
 
 let previousQuestion = "";
 
+let previousCorrectImage = "";
+let previousWrongImage = "";
+
 const answerInput = document.getElementById("answer");
 
 const feedback = document.getElementById("feedback");
@@ -311,12 +315,71 @@ const nextBtn = document.getElementById("nextBtn");
 
 
 // ======================================
-// TẠO CÂU HỎI NGẪU NHIÊN
+// 2. DANH SÁCH HÌNH ẢNH
+// ======================================
+
+const correctImages = [
+
+    "images/correct/1.png",
+    "images/correct/2.png",
+    "images/correct/3.gif",
+    "images/correct/4.png",
+    "images/correct/5.png"
+
+];
+
+const wrongImages = [
+
+    "images/wrong/1.png",
+    "images/wrong/2.png",
+    "images/wrong/3.gif",
+    "images/wrong/4.png",
+    "images/wrong/5.png"
+
+];
+
+
+// ======================================
+// 3. CHỌN ẢNH NGẪU NHIÊN
+// ======================================
+
+function randomImage(imageList, previousImage) {
+
+    if (imageList.length === 0) {
+        return "";
+    }
+
+    let availableImages = imageList;
+
+    // Tránh ảnh xuất hiện liên tiếp
+
+    if (
+        imageList.length > 1 &&
+        previousImage !== ""
+    ) {
+
+        availableImages = imageList.filter(
+            image => image !== previousImage
+        );
+
+    }
+
+    const randomIndex = Math.floor(
+        Math.random() * availableImages.length
+    );
+
+    return availableImages[randomIndex];
+
+}
+
+
+// ======================================
+// 4. TẠO CÂU HỎI
 // ======================================
 
 function nextQuestion() {
 
-    // Không cho chuyển câu nếu chưa trả lời
+    // Chặn chuyển câu khi chưa trả lời
 
     if (!answered && total !== 0) {
         return;
@@ -371,7 +434,7 @@ function nextQuestion() {
 
 
 // ======================================
-// KIỂM TRA ĐÁP ÁN
+// 5. KIỂM TRA ĐÁP ÁN
 // ======================================
 
 function checkAnswer() {
@@ -388,8 +451,8 @@ function checkAnswer() {
         feedback.className = "feedback";
 
         return;
-    }
 
+    }
 
     total++;
 
@@ -399,8 +462,7 @@ function checkAnswer() {
 
     checkBtn.disabled = true;
 
-
-    // MỞ KHÓA NÚT CHUYỂN CÂU
+    // MỞ KHÓA CHUYỂN CÂU
 
     nextBtn.disabled = false;
 
@@ -421,8 +483,9 @@ function checkAnswer() {
         // HIỆN ẢNH VÀ ÂM THANH ĐÚNG
 
         showResult(
-            "images/correct.png",
-            "correctSound"
+            correctImages,
+            "correctSound",
+            "correct"
         );
 
     } else {
@@ -439,8 +502,9 @@ function checkAnswer() {
         // HIỆN ẢNH VÀ ÂM THANH SAI
 
         showResult(
-            "images/wrong.png",
-            "wrongSound"
+            wrongImages,
+            "wrongSound",
+            "wrong"
         );
 
     }
@@ -451,25 +515,50 @@ function checkAnswer() {
 
 
 // ======================================
-// HIỆN ẢNH VÀ PHÁT ÂM THANH
+// 6. HIỆN ẢNH VÀ PHÁT ÂM THANH
 // ======================================
 
-function showResult(imagePath, soundId) {
+function showResult(imageList, soundId, imageType) {
 
-    // Hiện ảnh
+    let previousImage;
 
-    resultImage.src = imagePath;
+    if (imageType === "correct") {
+        previousImage = previousCorrectImage;
+    } else {
+        previousImage = previousWrongImage;
+    }
 
-    resultImage.style.display = "block";
+    // Chọn ảnh ngẫu nhiên
 
-    resultImage.onerror = function() {
+    const selectedImage = randomImage(
+        imageList,
+        previousImage
+    );
 
-        resultImage.style.display = "none";
+    if (selectedImage !== "") {
 
-    };
+        // Lưu ảnh vừa xuất hiện
+
+        if (imageType === "correct") {
+            previousCorrectImage = selectedImage;
+        } else {
+            previousWrongImage = selectedImage;
+        }
+
+        // Hiển thị ảnh
+
+        resultImage.onerror = function() {
+            resultImage.style.display = "none";
+        };
+
+        resultImage.src = selectedImage;
+
+        resultImage.style.display = "block";
+
+    }
 
 
-    // Phát âm thanh
+    // PHÁT ÂM THANH
 
     const sound = document.getElementById(soundId);
 
@@ -483,7 +572,7 @@ function showResult(imagePath, soundId) {
 
 
 // ======================================
-// CẬP NHẬT THỐNG KÊ
+// 7. CẬP NHẬT THỐNG KÊ
 // ======================================
 
 function updateStats() {
@@ -501,10 +590,10 @@ function updateStats() {
 
 
 // ======================================
-// PHÍM ENTER
+// 8. PHÍM ENTER
 // ======================================
 
-answerInput.addEventListener("keydown", function(event) {
+document.addEventListener("keydown", function(event) {
 
     if (event.key === "Enter") {
 
@@ -524,7 +613,7 @@ answerInput.addEventListener("keydown", function(event) {
 
 
 // ======================================
-// KHỞI ĐỘNG
+// 9. KHỞI ĐỘNG
 // ======================================
 
 nextQuestion();
