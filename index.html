@@ -5,7 +5,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Bé học bảng cửu chương</title>
 
 <style>
@@ -46,6 +45,33 @@ h1 {
     font-size: 17px;
 }
 
+.mode-label {
+    display: block;
+    color: #555;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 25px;
+    margin-bottom: 10px;
+}
+
+#modeSelect {
+    width: 100%;
+    max-width: 300px;
+    padding: 13px;
+    border: 3px solid #cce4ff;
+    border-radius: 15px;
+    font-size: 19px;
+    font-weight: bold;
+    color: #2878d0;
+    background: white;
+    cursor: pointer;
+    outline: none;
+}
+
+#modeSelect:focus {
+    border-color: #3995ed;
+}
+
 .question {
     font-size: 65px;
     font-weight: bold;
@@ -53,7 +79,7 @@ h1 {
     margin: 35px 0;
 }
 
-input {
+input[type="number"] {
     width: 180px;
     padding: 15px;
     border: 3px solid #cce4ff;
@@ -63,7 +89,7 @@ input {
     outline: none;
 }
 
-input:focus {
+input[type="number"]:focus {
     border-color: #3995ed;
 }
 
@@ -166,9 +192,31 @@ button:disabled {
         Cùng luyện tập phép nhân nào!
     </p>
 
+    <!-- CHỌN CHẾ ĐỘ -->
+
+    <label class="mode-label" for="modeSelect">
+        📚 Chọn bảng cửu chương
+    </label>
+
+    <select id="modeSelect" onchange="changeMode()">
+        <option value="all">Tổng hợp (1 - 9)</option>
+        <option value="2">Bảng cửu chương 2</option>
+        <option value="3">Bảng cửu chương 3</option>
+        <option value="4">Bảng cửu chương 4</option>
+        <option value="5">Bảng cửu chương 5</option>
+        <option value="6">Bảng cửu chương 6</option>
+        <option value="7">Bảng cửu chương 7</option>
+        <option value="8">Bảng cửu chương 8</option>
+        <option value="9">Bảng cửu chương 9</option>
+    </select>
+
+    <!-- CÂU HỎI -->
+
     <div class="question" id="question">
         2 × 3 = ?
     </div>
+
+    <!-- NHẬP ĐÁP ÁN -->
 
     <input
         type="number"
@@ -196,13 +244,19 @@ button:disabled {
         Câu tiếp theo →
     </button>
 
+    <!-- THÔNG BÁO -->
+
     <div class="feedback" id="feedback"></div>
+
+    <!-- ẢNH KẾT QUẢ -->
 
     <img
         class="result-image"
         id="resultImage"
         alt="Kết quả"
     >
+
+    <!-- THỐNG KÊ -->
 
     <div class="stats">
 
@@ -254,6 +308,8 @@ let previousWrongImage = "";
 let previousCorrectSound = "";
 let previousWrongSound = "";
 
+let currentMode = "all";
+
 const answerInput = document.getElementById("answer");
 const feedback = document.getElementById("feedback");
 const resultImage = document.getElementById("resultImage");
@@ -268,16 +324,11 @@ const soundPlayer = document.getElementById("soundPlayer");
 // 2. DANH SÁCH HÌNH ẢNH
 // ======================================
 
-// ẢNH ĐÚNG
-
 const correctImages = [
     "images/correct/1.png",
     "images/correct/2.png",
     "images/correct/3.png"
 ];
-
-// ẢNH SAI
-// Kiểm tra lại tên và đuôi file trên GitHub.
 
 const wrongImages = [
     "images/wrong/1.png",
@@ -290,15 +341,11 @@ const wrongImages = [
 // 3. DANH SÁCH ÂM THANH
 // ======================================
 
-// ÂM THANH ĐÚNG
-
 const correctSounds = [
     "sounds/correct/1.mp3",
     "sounds/correct/2.mp3",
     "sounds/correct/3.mp3"
 ];
-
-// ÂM THANH SAI
 
 const wrongSounds = [
     "sounds/wrong/1.mp3",
@@ -308,7 +355,7 @@ const wrongSounds = [
 
 
 // ======================================
-// 4. CHỌN NGẪU NHIÊN, TRÁNH LẶP LẠI
+// 4. CHỌN NGẪU NHIÊN, TRÁNH LẶP
 // ======================================
 
 function randomItem(list, previousItem) {
@@ -340,21 +387,46 @@ function randomItem(list, previousItem) {
 
 
 // ======================================
-// 5. TẠO CÂU HỎI
+// 5. CHỌN CHẾ ĐỘ HỌC
 // ======================================
 
-function nextQuestion() {
+function changeMode() {
 
-    if (!answered && total !== 0) {
-        return;
-    }
+    currentMode = document.getElementById("modeSelect").value;
+
+    // Đổi chế độ sẽ tạo câu hỏi mới ngay lập tức.
+    // Câu cũ không được tính vào thống kê.
+
+    generateQuestion();
+
+}
+
+
+// ======================================
+// 6. TẠO CÂU HỎI
+// ======================================
+
+function generateQuestion() {
 
     let newQuestion;
 
     do {
 
-        num1 = Math.floor(Math.random() * 9) + 1;
-        num2 = Math.floor(Math.random() * 9) + 1;
+        if (currentMode === "all") {
+
+            // CHẾ ĐỘ TỔNG HỢP
+
+            num1 = Math.floor(Math.random() * 9) + 1;
+            num2 = Math.floor(Math.random() * 9) + 1;
+
+        } else {
+
+            // CHẾ ĐỘ BẢNG RIÊNG
+
+            num1 = Number(currentMode);
+            num2 = Math.floor(Math.random() * 9) + 1;
+
+        }
 
         newQuestion = `${num1}x${num2}`;
 
@@ -366,6 +438,7 @@ function nextQuestion() {
 
     document.getElementById("question").textContent =
         `${num1} × ${num2} = ?`;
+
 
     // RESET GIAO DIỆN
 
@@ -393,7 +466,22 @@ function nextQuestion() {
 
 
 // ======================================
-// 6. KIỂM TRA ĐÁP ÁN
+// 7. CHUYỂN CÂU TIẾP THEO
+// ======================================
+
+function nextQuestion() {
+
+    if (!answered && total !== 0) {
+        return;
+    }
+
+    generateQuestion();
+
+}
+
+
+// ======================================
+// 8. KIỂM TRA ĐÁP ÁN
 // ======================================
 
 function checkAnswer() {
@@ -450,7 +538,7 @@ function checkAnswer() {
 
 
 // ======================================
-// 7. HIỆN ẢNH VÀ PHÁT ÂM THANH NGẪU NHIÊN
+// 9. HIỆN ẢNH VÀ PHÁT ÂM THANH
 // ======================================
 
 function showResult(type) {
@@ -460,8 +548,6 @@ function showResult(type) {
 
     let previousImage;
     let previousSound;
-
-    // CHỌN DANH SÁCH THEO KẾT QUẢ
 
     if (type === "correct") {
 
@@ -526,7 +612,6 @@ function showResult(type) {
         soundPlayer.pause();
 
         soundPlayer.src = selectedSound;
-
         soundPlayer.currentTime = 0;
 
         soundPlayer.onerror = function() {
@@ -543,7 +628,7 @@ function showResult(type) {
 
 
 // ======================================
-// 8. CẬP NHẬT THỐNG KÊ
+// 10. CẬP NHẬT THỐNG KÊ
 // ======================================
 
 function updateStats() {
@@ -558,7 +643,7 @@ function updateStats() {
 
 
 // ======================================
-// 9. PHÍM ENTER
+// 11. PHÍM ENTER
 // ======================================
 
 document.addEventListener("keydown", function(event) {
@@ -577,10 +662,10 @@ document.addEventListener("keydown", function(event) {
 
 
 // ======================================
-// 10. KHỞI ĐỘNG
+// 12. KHỞI ĐỘNG
 // ======================================
 
-nextQuestion();
+generateQuestion();
 
 </script>
 
